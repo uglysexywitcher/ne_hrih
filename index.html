@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#030303" />
+  <title>НЕ ГРІХ</title>
+
+  <!-- Сучасні чисті шрифти для кнопок -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       БАЗОВІ ЗМІННІ ТА СУВОРО ЧОРНО-БІЛА ПАЛІТРА
+       ===================================================================== */
+    :root {
+      --bg: #000000;
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.56);
+      --card-bg: rgba(14, 14, 16, 0.56);
+      --card-bg-hover: rgba(28, 28, 32, 0.72);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --card-border-hover: rgba(255, 255, 255, 0.38);
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(28px, env(safe-area-inset-top))
+        20px
+        max(28px, env(safe-area-inset-bottom));
+    }
+
+    /* =====================================================================
+       ФОН: РУХЛИВА МОНОХРОМНА AURORA (WEBGL1 SHADER + ЧИСТИЙ CSS-РЕЗЕРВ)
+       Без зерна, без шуму, без віньєтки — чистий перехід у #000000 внизу
+       ===================================================================== */
+    .aurora-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: #000000;
+      background-image:
+        radial-gradient(ellipse 85% 58% at 50% 6%, rgba(178, 178, 178, 0.42) 0%, rgba(110, 110, 110, 0.18) 38%, transparent 72%),
+        linear-gradient(180deg, #6e6e6e 0%, #3a3a3a 28%, #121212 58%, #000000 84%);
+      background-size: 160% 130%, 100% 100%;
+      background-position: 50% 0%, 50% 0%;
+      animation: auroraCssFallback 38s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraCssFallback {
+      0%   { background-position: 35% 0%, 50% 0%; }
+      50%  { background-position: 65% 4%, 50% 0%; }
+      100% { background-position: 42% 0%, 50% 0%; }
+    }
+
+    #aurora-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =====================================================================
+       ОСНОВНА СЦЕНА
+       Без зайвих stacking context (без z-index/transform/opacity/filter/isolation),
+       щоб #band-logo із mix-blend-mode: screen змішувався напряму з aurora-canvas
+       ===================================================================== */
+    .stage {
+      position: relative;
+      width: min(100%, 360px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =====================================================================
+       ЛОГОТИП (НАТИВНА РІЗКІСТЬ HIDPI / RETINA БЕЗ ЗАМИЛЕННЯ)
+       ===================================================================== */
+    .logo-slot {
+      position: relative;
+      width: clamp(176px, 48vw, 240px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+
+    .logo-inner {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #band-logo {
+      width: clamp(176px, 48vw, 240px);
+      max-width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      image-rendering: auto;
+      mix-blend-mode: screen;
+      transform-origin: center center;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Тимчасовий візуальний плейсхолдер-череп (показується лише якщо PNG відсутній) */
+    #logo-svg-placeholder {
+      display: none;
+      width: clamp(176px, 48vw, 240px);
+      max-width: 100%;
+      height: auto;
+      mix-blend-mode: screen;
+      transform-origin: center center;
+      user-select: none;
+    }
+
+    #logo-svg-placeholder.is-visible {
+      display: block;
+    }
+
+    /* =====================================================================
+       КАРТКИ ПОСИЛАНЬ (СОЛІДНЕ МАТОВЕ СКЛО + ВНУТРІШНІЙ БЛІК + SHEEN)
+       ===================================================================== */
+    .links-list {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .link-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(20px) saturate(110%);
+      -webkit-backdrop-filter: blur(20px) saturate(110%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 10px 28px rgba(0, 0, 0, 0.48);
+      transition:
+        transform 0.3s var(--ease-out-expo),
+        background-color 0.3s var(--ease-smooth),
+        border-color 0.3s var(--ease-smooth),
+        box-shadow 0.3s var(--ease-smooth),
+        opacity 0.68s var(--ease-out-expo),
+        filter 0.68s var(--ease-out-expo);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Плавний діагональний відблиск (sheen) при наведенні */
+    .link-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.12) 50%,
+        transparent 82%
+      );
+      transform: translateX(-120%);
+      transition: transform 0.72s var(--ease-out-expo);
+      pointer-events: none;
+    }
+
+    .link-card:hover::before {
+      transform: translateX(120%);
+    }
+
+    .link-card.is-entering {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(16px);
+      pointer-events: none;
+    }
+
+    .link-card.is-visible {
+      opacity: 1;
+      filter: none;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    .link-card:hover {
+      transform: translateY(-2px);
+      background: var(--card-bg-hover);
+      border-color: var(--card-border-hover);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 14px 36px rgba(0, 0, 0, 0.56);
+    }
+
+    .link-card:active {
+      transform: translateY(0) scale(0.985);
+    }
+
+    .link-icon {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .link-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .link-label {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 0;
+      font-size: 0.96rem;
+      font-weight: 500;
+      letter-spacing: 0.015em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .link-badge {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      font-size: 0.62rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      line-height: 1;
+    }
+
+    .link-arrow {
+      position: relative;
+      z-index: 1;
+      flex-shrink: 0;
+      font-size: 1rem;
+      line-height: 1;
+      color: var(--text-muted);
+      transition: transform 0.28s var(--ease-out-expo), color 0.28s var(--ease-smooth);
+    }
+
+    .link-card:hover .link-arrow {
+      transform: translate(2px, -2px);
+      color: #ffffff;
+    }
+
+    /* Повага до системного налаштування зменшення руху */
+    @media (prefers-reduced-motion: reduce) {
+      .aurora-layer {
+        animation: none !important;
+      }
+      .link-card,
+      .link-card::before {
+        transition: none !important;
+      }
+      .link-card.is-entering {
+        opacity: 1;
+        filter: none;
+        transform: none;
+        pointer-events: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Повільна монохромна aurora (WebGL1 canvas + чистий CSS-резерв) -->
+  <div class="aurora-layer" aria-hidden="true">
+    <canvas id="aurora-canvas" aria-hidden="true"></canvas>
+  </div>
+
+  <!-- Центральна сцена: лише логотип-череп і активні посилання -->
+  <main class="stage">
+    <div id="logo-slot" class="logo-slot">
+      <div class="logo-inner">
+        <!-- Реальний PNG-логотип гурту -->
+        <img id="band-logo" alt="" decoding="sync" fetchpriority="high" />
+
+        <!--
+          Тимчасовий візуальний плейсхолдер-череп (БЕЗ жодного <text>).
+          Використовується лише для прев'ю, поки PNG-файл не лежить поруч із index.html.
+          Автоматично ховається, щойно реальний PNG підвантажиться.
+        -->
+        <svg
+          id="logo-svg-placeholder"
+          viewBox="0 0 400 400"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-hidden="true"
+        >
+          <defs>
+            <!-- Маска органічних рваних чорних тріщин, розломів, очей і носової порожнини -->
+            <mask id="skull-cracks-mask">
+              <rect width="400" height="400" fill="#ffffff" />
+
+              <!-- Глибокі рвані чорні тріщини та розломи по куполу -->
+              <path d="M198 16 L186 58 L206 94 L194 128 L202 152 L212 126 L201 92 L222 52 L207 16 Z" fill="#000000" />
+              <path d="M118 42 L138 78 L124 114 L152 138 L138 148 L112 118 L126 80 L102 48 Z" fill="#000000" />
+              <path d="M276 38 L260 76 L282 112 L252 142 L264 150 L294 114 L274 74 L294 46 Z" fill="#000000" />
+              <path d="M58 146 L112 132 L162 146 L198 134 L244 148 L292 134 L344 152 L338 164 L290 148 L244 162 L198 146 L160 160 L110 146 L62 158 Z" fill="#000000" />
+
+              <!-- Внутрішні рвані провали/уламки лобової частини -->
+              <path d="M150 56 L176 48 L184 78 L166 96 L142 82 Z" fill="#000000" />
+              <path d="M222 52 L248 60 L256 90 L232 98 L216 74 Z" fill="#000000" />
+              <path d="M98 84 L120 96 L108 122 L82 112 Z" fill="#000000" />
+              <path d="M286 86 L316 112 L292 126 L278 102 Z" fill="#000000" />
+              <path d="M156 106 L186 102 L182 128 L158 130 Z" fill="#000000" />
+              <path d="M214 104 L246 108 L242 132 L212 128 Z" fill="#000000" />
+
+              <!-- Бокові тріщини над вилицями -->
+              <path d="M68 192 L106 178 L130 198 L98 206 L74 202 Z" fill="#000000" />
+              <path d="M332 192 L294 178 L270 198 L302 206 L326 202 Z" fill="#000000" />
+
+              <!-- Двоє вузьких агресивних мигдалеподібних чорних очей, нахилених униз до центру -->
+              <path d="M84 214 L124 208 L168 226 L186 248 L156 254 L112 246 L90 230 Z" fill="#000000" />
+              <path d="M316 214 L276 208 L232 226 L214 248 L244 254 L288 246 L310 230 Z" fill="#000000" />
+
+              <!-- Тріщини від очниць і по переніссю -->
+              <path d="M188 156 L199 182 L192 214 L204 228 L212 208 L204 180 L212 158 Z" fill="#000000" />
+              <path d="M126 250 L114 276 L132 288 L128 264 Z" fill="#000000" />
+              <path d="M274 250 L286 276 L268 288 L272 264 Z" fill="#000000" />
+
+              <!-- Вузька рвана чорна носова порожнина -->
+              <path d="M200 246 L188 274 L178 296 L194 288 L200 278 L206 288 L222 296 L212 274 Z" fill="#000000" />
+            </mask>
+          </defs>
+
+          <!-- Основний білий силует черепа з рваними вилицями та двома довгими вертикальними іклами-шипами -->
+          <path
+            fill="#FFFFFF"
+            mask="url(#skull-cracks-mask)"
+            d="
+              M200 18
+              C236 16, 266 28, 294 48
+              L304 60 L318 68 L328 92 L340 108 L346 138 L354 158
+              L346 184 L350 208 L338 228 L344 246 L326 266 L312 286
+              L286 298 L266 306 L252 302 L248 326 L236 356 L228 386
+              L216 346 L210 318 L200 306 L190 318 L184 346 L172 386
+              L164 356 L152 326 L148 302 L134 306 L114 298 L88 286
+              L74 266 L56 246 L62 228 L50 208 L54 184 L46 158
+              L54 138 L60 108 L72 92 L82 68 L96 60 L106 48
+              C134 28, 164 16, 200 18
+              Z
+            "
+          />
+
+          <!-- Дрібні загострені кістяні уламки-акценти по зовнішньому контуру -->
+          <path fill="#FFFFFF" d="M168 300 L158 318 L174 316 Z" />
+          <path fill="#FFFFFF" d="M232 300 L242 318 L226 316 Z" />
+          <path fill="#FFFFFF" d="M102 288 L90 300 L114 298 Z" />
+          <path fill="#FFFFFF" d="M298 288 L310 300 L286 298 Z" />
+        </svg>
+      </div>
+    </div>
+
+    <nav id="links-list" class="links-list" aria-label="Посилання"></nav>
+  </main>
+
+  <script>
+    /* =====================================================================
+       ГОЛОВНИЙ КОНФІГ СТОРІНКИ — КЕРУЙ УСІМ ТУТ
+       Щоб увімкнути або приховати будь-яке посилання, просто зміни:
+       enabled: true   (показувати)
+       enabled: false  (сховати)
+       ===================================================================== */
+    const CONFIG = {
+      // Покладіть цей PNG поруч із index.html
+      // (або перейменуйте ваш файл на logo.png і змініть це поле на 'logo.png')
+      logo: 'Picsart_26-11-28_22-36-59-086.png',
+
+      // СПИСОК ПОСИЛАНЬ
+      // Доступні іконки: 'telegram', 'ticket', 'heart', 'spotify', 'youtube', 'instagram', 'link'
+      links: [
+        {
+          enabled: true,
+          label: 'Telegram',
+          url: 'https://t.me/YOUR_CHANNEL', // <-- вставте посилання на ваш Telegram-канал
+          icon: 'telegram',
+          badge: ''
+        },
+        {
+          enabled: false,
+          label: 'Квитки',
+          url: 'https://example.com/tickets', // <-- вставте посилання на квитки
+          icon: 'ticket',
+          badge: 'LIVE'
+        },
+        {
+          enabled: false,
+          label: 'Збір / Банка',
+          url: 'https://send.monobank.ua/jar/YOUR_JAR', // <-- вставте посилання на Монобанку
+          icon: 'heart',
+          badge: 'ЗБІР'
+        },
+        {
+          enabled: false,
+          label: 'Spotify',
+          url: 'https://open.spotify.com/artist/YOUR_ARTIST',
+          icon: 'spotify',
+          badge: ''
+        },
+        {
+          enabled: false,
+          label: 'YouTube',
+          url: 'https://youtube.com/@YOUR_BAND',
+          icon: 'youtube',
+          badge: ''
+        },
+        {
+          enabled: false,
+          label: 'Instagram',
+          url: 'https://instagram.com/YOUR_BAND',
+          icon: 'instagram',
+          badge: ''
+        }
+      ]
+    };
+
+    /* =====================================================================
+       МІНІМАЛІСТИЧНІ БІЛІ SVG-ІКОНКИ
+       ===================================================================== */
+    const ICONS = {
+      telegram: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.94 4.66c.29-1.2-.45-1.67-1.24-1.37L3.16 10.05c-1.18.47-1.16 1.13-.21 1.42l4.49 1.4 10.42-6.57c.49-.3.94-.14.57.19L10 14.12l-.33 4.67c.48 0 .7-.22.97-.48l2.32-2.25 4.82 3.56c.89.49 1.53.24 1.75-.82l2.41-14.14z"/></svg>`,
+      ticket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2 2 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2 2 0 0 0 0-3V9z"/><path d="M14 7v2M14 15v2M14 11.5v1"/></svg>`,
+      heart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.4s-7.4-4.5-9.5-8.9C.8 7.8 3.2 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.8 1.5-1.7 3.2-2.8 5.2-2.8 3.6 0 6 3.3 4.3 7-2.1 4.4-9.5 8.9-9.5 8.9z"/></svg>`,
+      spotify: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42a.62.62 0 0 1-.86.21c-2.35-1.44-5.31-1.76-8.8-.96a.62.62 0 1 1-.28-1.22c3.82-.87 7.1-.5 9.73 1.11.29.18.39.57.21.86zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.16a.78.78 0 1 1-.45-1.5c3.64-1.1 8.17-.57 11.23 1.33.37.23.48.7.26 1.07zm.11-2.83C14.69 8.95 9.37 8.77 6.29 9.71a.93.93 0 1 1-.54-1.79c3.54-1.08 9.42-.87 13.13 1.33a.93.93 0 0 1-.96 1.62z"/></svg>`,
+      youtube: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15.1V8.9l5.2 3.1-5.2 3.1z"/></svg>`,
+      instagram: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>`,
+      link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`
+    };
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =====================================================================
+       WEBGL1 МОНОХРОМНА AURORA (У СТИЛІ GUNS.LOL)
+       - 0.65x внутрішній розмір (ліміт 960px) для 60fps та економії батареї
+       - Плавна пауза при згортанні вкладки (visibilitychange)
+       - Заморозка на 1-му кадрі при prefers-reduced-motion: reduce
+       ===================================================================== */
+    function initAuroraWebGL() {
+      const canvas = document.getElementById('aurora-canvas');
+      if (!canvas) return;
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let gl = null;
+      try {
+        gl = canvas.getContext('webgl', {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          powerPreference: 'low-power'
+        }) || canvas.getContext('experimental-webgl');
+      } catch (e) {
+        gl = null;
+      }
+
+      if (!gl) {
+        // Залишається плавний CSS-резерв на .aurora-layer
+        canvas.remove();
+        return;
+      }
+
+      const vertexSource = `
+        attribute vec2 a_pos;
+        void main() {
+          gl_Position = vec4(a_pos, 0.0, 1.0);
+        }
+      `;
+
+      const fragmentSource = `
+        precision mediump float;
+        uniform float u_time;
+        uniform vec2 u_res;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p = rot * p * 2.03 + vec2(1.7, 9.2);
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec2 uv = gl_FragCoord.xy / u_res;
+          float aspect = u_res.x / max(u_res.y, 1.0);
+          float t = u_time * 0.14;
+
+          vec2 p = (uv - vec2(0.5, 0.72)) * vec2(min(aspect, 1.8), 1.0);
+
+          vec2 q = vec2(
+            fbm(p + vec2(0.0, t * 0.45)),
+            fbm(p + vec2(5.2, 1.3) - vec2(t * 0.32, 0.0))
+          );
+
+          vec2 r = vec2(
+            fbm(p + 1.8 * q + vec2(1.7, 9.2) + vec2(t * 0.25, -t * 0.18)),
+            fbm(p + 1.8 * q + vec2(8.3, 2.8) + vec2(-t * 0.20, t * 0.22))
+          );
+
+          float f = fbm(p * 0.95 + 1.65 * r + vec2(t * 0.12, -t * 0.08));
+
+          float horizon = 0.24 + 0.13 * sin(uv.x * 2.3 + t * 1.1) + 0.15 * (q.x - 0.5);
+          float verticalMask = pow(smoothstep(horizon, 1.02, uv.y), 1.32);
+
+          float ribbon = smoothstep(0.16, 0.88, f);
+          float secondaryGlow = smoothstep(0.30, 0.94, q.y * 0.65 + r.x * 0.35);
+          float lum = verticalMask * (0.28 + 0.50 * ribbon + 0.22 * secondaryGlow);
+
+          float topWash = smoothstep(0.38, 1.0, uv.y) * (0.24 + 0.16 * sin(uv.x * 2.0 - t * 0.7 + q.y * 2.2));
+          lum = max(lum, topWash * smoothstep(0.24, 0.86, f + 0.28));
+
+          float logoZone = length((uv - vec2(0.5, 0.56)) * vec2(1.0, 1.25));
+          lum *= mix(0.62, 1.0, smoothstep(0.08, 0.44, logoZone));
+
+          lum = clamp(lum * 0.86, 0.0, 0.70);
+          gl_FragColor = vec4(vec3(lum * 0.985, lum * 0.992, lum), 1.0);
+        }
+      `;
+
+      const compileShader = (type, source) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      };
+
+      const vs = compileShader(gl.VERTEX_SHADER, vertexSource);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+      if (!vs || !fs) {
+        canvas.remove();
+        return;
+      }
+
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        canvas.remove();
+        return;
+      }
+
+      gl.useProgram(program);
+
+      // Повноекранний трикутник
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW
+      );
+
+      const posLoc = gl.getAttribLocation(program, 'a_pos');
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const uTime = gl.getUniformLocation(program, 'u_time');
+      const uRes = gl.getUniformLocation(program, 'u_res');
+
+      const resize = () => {
+        const w = Math.min(960, Math.max(1, Math.round(window.innerWidth * 0.65)));
+        const h = Math.min(960, Math.max(1, Math.round(window.innerHeight * 0.65)));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+        gl.uniform2f(uRes, w, h);
+      };
+
+      const renderFrame = (timeSec) => {
+        gl.uniform1f(uTime, timeSec);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      resize();
+      renderFrame(0);
+
+      if (prefersReduced) {
+        window.addEventListener('resize', () => {
+          resize();
+          renderFrame(0);
+        });
+        return;
+      }
+
+      let rafId = null;
+      let startTs = null;
+      let elapsedBeforePause = 0;
+
+      const loop = (now) => {
+        if (document.hidden) {
+          rafId = null;
+          return;
+        }
+        if (startTs === null) startTs = now;
+        const t = elapsedBeforePause + (now - startTs) * 0.001;
+        renderFrame(t);
+        rafId = requestAnimationFrame(loop);
+      };
+
+      const startLoop = () => {
+        if (rafId === null && !document.hidden) {
+          startTs = null;
+          rafId = requestAnimationFrame(loop);
+        }
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          if (startTs !== null) {
+            elapsedBeforePause += (performance.now() - startTs) * 0.001;
+            startTs = null;
+          }
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+        } else {
+          startLoop();
+        }
+      });
+
+      window.addEventListener('resize', resize);
+      startLoop();
+    }
+
+    /* =====================================================================
+       ІНІЦІАЛІЗАЦІЯ СТОРІНКИ ТА 4-ФАЗНА АНІМАЦІЯ ЗІ СКИДАННЯМ GPU-ШАРУ
+       ===================================================================== */
+    function initPage() {
+      initAuroraWebGL();
+
+      const linksList = document.getElementById('links-list');
+      const logoImg = document.getElementById('band-logo');
+      const logoSvg = document.getElementById('logo-svg-placeholder');
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shouldAnimate = !prefersReduced;
+      let activeLogoEl = logoImg;
+
+      // Рендер активних карток посилань
+      const activeLinks = CONFIG.links.filter(item => item.enabled);
+      linksList.innerHTML = '';
+
+      activeLinks.forEach(item => {
+        const a = document.createElement('a');
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.className = shouldAnimate ? 'link-card is-entering' : 'link-card is-visible';
+
+        const badgeHTML = item.badge && item.badge.trim() !== ''
+          ? `<span class="link-badge">${escapeHTML(item.badge.trim())}</span>`
+          : '';
+
+        a.innerHTML = `
+          <span class="link-icon">${ICONS[item.icon] || ICONS.link}</span>
+          <span class="link-label">${escapeHTML(item.label)}</span>
+          ${badgeHTML}
+          <span class="link-arrow" aria-hidden="true">↗</span>
+        `;
+        linksList.appendChild(a);
+      });
+
+      const showSvgFallback = () => {
+        logoImg.style.display = 'none';
+        logoSvg.classList.add('is-visible');
+        activeLogoEl = logoSvg;
+      };
+
+      const startOnce = (() => {
+        let started = false;
+        return () => {
+          if (started) return;
+          started = true;
+          if (shouldAnimate) {
+            runIntroChoreography(activeLogoEl, linksList);
+          }
+        };
+      })();
+
+      if (CONFIG.logo && CONFIG.logo.trim() !== '') {
+        logoImg.addEventListener('load', () => {
+          logoSvg.classList.remove('is-visible');
+          logoImg.style.display = 'block';
+          activeLogoEl = logoImg;
+          requestAnimationFrame(() => requestAnimationFrame(startOnce));
+        }, { once: true });
+
+        logoImg.addEventListener('error', () => {
+          showSvgFallback();
+          requestAnimationFrame(() => requestAnimationFrame(startOnce));
+        }, { once: true });
+
+        logoImg.src = CONFIG.logo;
+
+        if (logoImg.complete) {
+          if (logoImg.naturalWidth === 0) {
+            showSvgFallback();
+          }
+          requestAnimationFrame(() => requestAnimationFrame(startOnce));
+        } else {
+          setTimeout(startOnce, 400);
+        }
+      } else {
+        showSvgFallback();
+        requestAnimationFrame(() => requestAnimationFrame(startOnce));
+      }
+    }
+
+    function runIntroChoreography(logoEl, linksList) {
+      // Динамічний розрахунок зсуву до точного центру екрана
+      const rect = logoEl.getBoundingClientRect();
+      const currentCenterY = rect.top + rect.height / 2;
+      const viewportCenterY = window.innerHeight / 2;
+      const offsetY = viewportCenterY - currentCenterY;
+
+      // Фаза 0: початковий стан прямо на самому #band-logo (або SVG-резерві)
+      logoEl.style.transition = 'none';
+      logoEl.style.willChange = 'transform, opacity, filter';
+      logoEl.style.opacity = '0';
+      logoEl.style.filter = 'blur(10px)';
+      logoEl.style.transform = `translate3d(0, ${offsetY}px, 0) scale(0.94)`;
+
+      void logoEl.offsetWidth;
+
+      // Фаза 1 (0.0s – 1.0s): плавна поява та фокус строго по центру екрана
+      requestAnimationFrame(() => {
+        logoEl.style.transition = [
+          'opacity 1.0s cubic-bezier(0.16, 1, 0.3, 1)',
+          'filter 1.0s cubic-bezier(0.16, 1, 0.3, 1)',
+          'transform 1.0s cubic-bezier(0.16, 1, 0.3, 1)'
+        ].join(', ');
+        logoEl.style.opacity = '1';
+        logoEl.style.filter = 'blur(0px)';
+        logoEl.style.transform = `translate3d(0, ${offsetY}px, 0) scale(1)`;
+      });
+
+      // Фаза 2 (1.0s – 1.45s): чітка пауза по центру
+      // Фаза 3 (1.45s – 2.35s): плавний підйом на робоче місце над кнопками
+      setTimeout(() => {
+        logoEl.style.transition = 'transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)';
+        logoEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+      }, 1450);
+
+      // Очищення після Фази 3 (2400ms): прибираємо GPU-шар, щоб PNG малювався у 100% нативній різкості HiDPI/Retina
+      setTimeout(() => {
+        logoEl.style.transition = 'none';
+        logoEl.style.transform = 'none';
+        logoEl.style.filter = 'none';
+        logoEl.style.willChange = 'auto';
+        logoEl.style.opacity = '1';
+      }, 2400);
+
+      // Фаза 4 (2.05s+): плавна почергова поява карток посилань
+      setTimeout(() => {
+        const cards = linksList.querySelectorAll('.link-card');
+        cards.forEach((card, index) => {
+          setTimeout(() => {
+            card.classList.remove('is-entering');
+            card.classList.add('is-visible');
+          }, index * 100);
+        });
+      }, 2050);
+    }
+
+    window.addEventListener('DOMContentLoaded', initPage);
+  </script>
+</body>
+</html>
